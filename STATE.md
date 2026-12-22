@@ -38,7 +38,10 @@
 
 ### 2.4. Goose (`[FACT]`)
 - **Версия:** Goose Desktop `1.64.0` (CLI: `/usr/lib/goose/resources/bin/goose`, GUI: `/usr/bin/goose`).
-- **Модель и режим:** провайдер `OpenRouter`, модель `google/gemini-3.5-flash`, `GOOSE_MODE: approve`, `GOOSE_TELEMETRY_ENABLED: false`, `GOOSE_THINKING_EFFORT: low`.
+- **Модель и режим:** провайдер `OpenRouter`, текущая модель `recursive/flint-v1.1:free` (до `2026-12-22` — `google/gemini-3.5-flash`), `GOOSE_MODE: approve`, `GOOSE_TELEMETRY_ENABLED: false`, `GOOSE_THINKING_EFFORT: low`.
+- **Переключение модели (`2026-12-22`):** Источник: сообщения Оператора и результаты терминальных проверок от `2026-12-22` (передано через `LLM-B`). Создана резервная копия `/tmp/goose-config-before-flint-20261222.yaml`; проверено, что относительно резервной копии изменён только параметр модели; после перезапуска `Goose` получен текстовый ответ `готов`.
+- **Ограничение (`[UNKNOWN]`):** вызов MCP-инструментов новой моделью `recursive/flint-v1.1:free` ещё не проверялся (проверки в разделе 2.6 от `2026-12-21` выполнялись на прежней модели).
+- **История переключения (`[OBSERVATION]`):** первоначальная попытка использовать `z-ai/glm-5.3:free` завершилась ошибкой `Rate limit exceeded: Provider returned error`, после чего выбрана `recursive/flint-v1.1:free`.
 - **Хранение ключа:** API-ключ находится в системной связке ключей; файл `secrets.yaml` отсутствует.
 - **Встроенные расширения:** все 11 встроенных расширений отключены.
 
