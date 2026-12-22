@@ -35,6 +35,7 @@
 
 ### 2.3. Среда разработки (`[FACT]`)
 - **Node.js:** `v20.20.2`, **npm:** `10.8.2` (глобальный prefix `/home/shaen/.npm-global`, доступен пользователю для записи).
+- **Node.js 26 (изолированный для MCP, `2026-12-22`):** `v26.15.1 LTS`, **npm:** `11.21.3` в `/home/shaen/.local/node26/` (проверены `SHA256` и `ldd`; системный `Node.js v20.20.2` и `PATH` не изменены).
 - **Python:** `3.12.3`.
 
 ### 2.4. Goose (`[FACT]`)
@@ -52,6 +53,14 @@
 - **Переменные:** `COMPUTER_USE_LINUX_ENABLE_SHELL=0`, `COMPUTER_USE_LINUX_ENABLE_REPL=0`, `COMPUTER_USE_LINUX_REPL_ONLY=0`.
 - **Опубликованные инструменты (5):** `doctor`, `list_apps`, `get_app_state`, `get_tree_page`, `screenshot` (дополнительно Goose показывает `default_api:load_skill`).
 - **Разрешения (актуализировано `2026-12-21` по `D-004`):** `always_allow: 1` (`doctor`), `ask_before: 6` (включая `list_apps`), `never_allow: 14`. Клавиатурный и мышиный ввод через MCP запрещён.
+
+### 2.5.1. Расширение `filesystem` (MCP) (`[FACT]`, `2026-12-22`)
+- **Пакет и путь:** `@modelcontextprotocol/server-filesystem@2.5.0` в `/home/shaen/goose-mcp/`, точка входа `/home/shaen/goose-mcp/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js` (установлен под `Node.js v26.15.1`; глобальный `npm` не использовался).
+- **Конфигурация (`/home/shaen/.config/goose/config.yaml`, резервная копия `/tmp/goose-config-before-filesystem-20261222.yaml`):** `enabled: true`, `type: stdio`, `cmd: /home/shaen/.local/node26/bin/node`, аргументы `--read-only`, `--confine-roots`, `/home/shaen/workbench/`, `envs: {}`, `env_keys: []`, `timeout: 300`.
+- **Инструменты и разрешения:** сервер в `--read-only` публикует только инструменты чтения (без записи/редактирования/перемещения/удаления); в `Goose` через `available_tools` разрешены 7 инструментов (`list_directory`, `list_allowed_directories`, `directory_tree`, `read_text_file`, `read_multiple_files`, `get_file_info`, `search_files`). Правил `always_allow` в `permission.yaml` нет — каждый вызов требует подтверждения Оператора.
+- **Практическая проверка (`2026-12-22`):** на модели `recursive/flint-v1.1:free` все 7 инструментов успешно сработали по разовому подтверждению Оператора (`только в этот раз`); попытка чтения `/etc/hostname` за пределами рабочей папки заблокирована сервером (`Access denied - path outside allowed directories`).
+- **Ограничения и наблюдения (`[OBSERVATION]`):** MCP-процесс работает от имени пользователя `shaen` и не является системной песочницей; каталог `/home/shaen/workbench/.git/` входит в область чтения (в т.ч. виден в `directory_tree`), поэтому читать его без необходимости не следует; `search_files` ищет файлы и каталоги по именам и путям, но не ищет текст внутри документов; передаваемые файлы попадают в контекст `Flint` через `OpenRouter` (читать только нужное для задачи).
+- **`[UNKNOWN]`:** Отдельная практическая проверка выхода за разрешённую директорию через символическую ссылку не проводилась (внутри `/home/shaen/workbench` символических ссылок по проверке `2026-12-22` нет).
 
 ### 2.6. Проверка работоспособности и ограничения (`[FACT]`)
 - **Проверено (сессия Goose `20261221_2`):** `screenshot` вызвал запрос подтверждения и был заблокирован отказом `Deny`; `click` отсутствует; контейнеры Docker и MAIA Map (`127.0.0.1:3002`) остались работоспособны, новых портов нет.
